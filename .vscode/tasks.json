@@ -1,0 +1,26 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Pacman: Python 2.7 语法检查与编译",
+            "type": "process",
+            "command": "${config:python.defaultInterpreterPath}",
+            "args": ["-B", "${workspaceFolder}/.vscode/compile_python2.py"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": {
+                "owner": "pacman-python2",
+                "source": "Python 2.7",
+                "fileLocation": "absolute",
+                "pattern": {
+                    "regexp": "^(.+):(\\d+):(\\d+): (.+)$",
+                    "file": 1,
+                    "line": 2,
+                    "column": 3,
+                    "message": 4
+                }
+            }
+        }
+    ]
+}

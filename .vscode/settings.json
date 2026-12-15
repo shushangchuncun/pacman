@@ -1,0 +1,7 @@
+{
+    "python.defaultInterpreterPath": "/home/ljq/anaconda3/envs/python2718/bin/python",
+    "python.analysis.ignore": ["**/*.py"],
+    "terminal.integrated.env.linux": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+    }
+}
