@@ -371,7 +371,25 @@ def cornersHeuristic(state, problem):
     walls = problem.walls # These are the walls of the maze, as a Grid (game.py)
 
     "*** YOUR CODE HERE ***"
-    return 0 # Default to trivial solution
+    from itertools import permutations 
+    position = state[0]
+    cornerState = state[1]
+    remainCorners = [corners[i] for i in range(4) if not cornerState[i]]
+    if len(remainCorners)==0:
+        return 0
+    # A44
+    min_cost = float('inf')
+    for order in permutations(remainCorners):
+        total_distance = 0
+        curr_position = position
+        cost = 0
+        for corner in order:
+            cost += util.manhattanDistance(curr_position, corner)
+            total_distance += cost 
+            curr_position = corner
+        if cost < min_cost:
+            min_cost = cost
+    return min_cost
 
 class AStarCornersAgent(SearchAgent):
     "A SearchAgent for FoodSearchProblem using A* and your foodHeuristic"
@@ -465,7 +483,34 @@ def foodHeuristic(state, problem):
     """
     position, foodGrid = state
     "*** YOUR CODE HERE ***"
-    return 0
+    foodMap = foodGrid.asList()
+    if len(foodMap) == 0:
+        return 0
+    
+    def getDistance(p1, p2):
+        key = tuple(sorted((p1,p2)))
+        if key not in problem.heuristicInfo:
+            problem.heuristicInfo[key] = mazeDistance(p1, p2, problem.startingGameState)
+        return problem.heuristicInfo[key]
+    
+    min_distance = min(getDistance(position, food) for food in foodMap)
+    visited = [foodMap[0]]
+    unvisited = foodMap[1:]
+    minist_cost = 0
+
+    while len(unvisited) > 0:
+        min_cost = float('inf')
+        next_food = None
+        for p1 in visited:
+            for p2 in unvisited:
+                cost = getDistance(p1,p2)
+                if cost < min_cost:
+                    min_cost = cost
+                    next_food = p2
+        minist_cost += min_cost
+        visited.append(next_food)
+        unvisited.remove(next_food)
+    return min_distance + minist_cost
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
@@ -496,7 +541,9 @@ class ClosestDotSearchAgent(SearchAgent):
         problem = AnyFoodSearchProblem(gameState)
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # def heuristic(state,problem):
+        #     return min(util.manhattanDistance(state, food) for food in problem.food.asList())
+        return search.bfs(problem)
 
 class AnyFoodSearchProblem(PositionSearchProblem):
     """
@@ -532,7 +579,7 @@ class AnyFoodSearchProblem(PositionSearchProblem):
         x,y = state
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.food[x][y]
 
 def mazeDistance(point1, point2, gameState):
     """
